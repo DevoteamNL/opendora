@@ -1,19 +1,20 @@
 import { useApi } from '@backstage/core-plugin-api';
-import { useEffect, useState } from 'react';
+import { useContext } from 'react';
+import useAsync from 'react-use/lib/useAsync';
 import { doraDataServiceApiRef } from '../services/DoraDataService';
+import { MetricContext } from '../services/MetricContext';
 
 export const useMetricBenchmark = (type: string) => {
+  const { project } = useContext(MetricContext);
   const doraDataService = useApi(doraDataServiceApiRef);
-  const [benchmarkKey, setBenchmarkKey] = useState<string | undefined>();
-  const [benchmarkValue, setBenchmarkValue] = useState<string | undefined>();
-  const [error, setError] = useState<Error | undefined>();
+  const { loading, error, value } = useAsync(
+    () => doraDataService.retrieveBenchmarkData({ type, project }),
+    [doraDataService, type, project],
+  );
 
-  useEffect(() => {
-    doraDataService.retrieveBenchmarkData({ type: type }).then(response => {
-      setBenchmarkKey(response.key);
-      setBenchmarkValue(response.value);
-    }, setError);
-  }, [doraDataService, type]);
-
-  return { error: error, benchmarkKey, benchmarkValue };
+  return {
+    error: loading ? undefined : error,
+    benchmarkKey: loading ? undefined : value?.key,
+    benchmarkValue: loading ? undefined : value?.value,
+  };
 };

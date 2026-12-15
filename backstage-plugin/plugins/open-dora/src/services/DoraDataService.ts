@@ -47,7 +47,7 @@ export class DoraDataService {
     return response as MetricData;
   }
 
-  async retrieveBenchmarkData(params: { type: string }) {
+  async retrieveBenchmarkData(params: { type: string; project?: string }) {
     const response = await this.retrieveData(params, 'dora/api/benchmark');
 
     if (response.key === undefined) {
